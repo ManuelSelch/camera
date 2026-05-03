@@ -22,7 +22,7 @@ function writeDevicesFile(devices) {
 
 app.use(express.json());
 
-app.get('/', (req, res) => {
+app.post('/', (req, res) => {
     let devices = readDevicesFile()
     notify.sendTo(devices)
     res.status(200).json({sentTo: devices});
