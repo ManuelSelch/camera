@@ -20,8 +20,8 @@
 
 ## Homelab guest `113-cameras`
 
-1. On the homelab runner, run `ansible/guest prepare camera-notify`. It stages Compose and creates `/srv/apps/camera-notify/secrets/` without starting containers. No `.env`, APNs key, or published image is needed yet.
+1. Before the first deployment, run `ansible/guest prepare camera-notify` on the homelab runner. It stages Compose and creates `/srv/apps/camera-notify/secrets/` without building an image or starting containers.
 2. Install `/srv/apps/camera-notify/secrets/apns-key.p8` with mode `0400`, readable by the container's `node` user (UID 1000 on standard Docker).
-3. Build and publish the reviewed image for the guest's architecture. If the registry is private, authenticate Docker on the guest as root.
-4. Create `/srv/apps/camera-notify/.env` from [the example](../.env.example), owned by root with mode `0600`. Set the APNs settings, `APNS_KEY_FILE=./secrets/apns-key.p8`, `CAMERA_NOTIFY_BIND_IP=192.168.178.113`, and `CAMERA_NOTIFY_IMAGE` to the published `repository@sha256:digest`. Keep the key and live `.env` out of Git.
-5. Run `ansible/guest deploy camera-notify`. Use `http://192.168.178.113:3006` as the reverse proxy upstream and restrict direct access to the proxy and trusted callers. Verify access through the proxy, then trigger a camera event to confirm APNs delivery.
+3. Create `/srv/apps/camera-notify/.env` from [the example](../.env.example), owned by root with mode `0600`. Set the APNs settings, `APNS_KEY_FILE=./secrets/apns-key.p8`, and `CAMERA_NOTIFY_BIND_IP=192.168.178.113`. Omit `CAMERA_NOTIFY_IMAGE`; keep the key and live `.env` out of Git.
+4. Run `ansible/guest deploy camera-notify`. Ansible builds the pinned source on the guest and starts the resulting local image. No manual build or application registry is needed. The guest needs Docker Buildx and access to the base image and npm dependencies.
+5. Use `http://192.168.178.113:3006` as the reverse proxy upstream and restrict direct access to the proxy and trusted callers. Verify access through the proxy, then trigger a camera event to confirm APNs delivery.
