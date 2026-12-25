@@ -1,22 +1,25 @@
 import express from "express";
 import { Notify } from './notify.js';
-import fs from "fs";
+import fs from "node:fs";
+import { dirname } from "node:path";
 
 const app = express();
-const PORT = 3006;
+const port = Number(process.env.PORT ?? 3006);
+const devicesFile = process.env.DEVICES_FILE ?? "data/devices.json";
 
 const notify = new Notify();
 
 function readDevicesFile() {
-    if (!fs.existsSync("data/devices.json")) {
+    if (!fs.existsSync(devicesFile)) {
         return [];
     }
-    const data = fs.readFileSync("data/devices.json", 'utf-8');
+    const data = fs.readFileSync(devicesFile, 'utf-8');
     return JSON.parse(data);
 }
 
 function writeDevicesFile(devices) {
-    fs.writeFileSync("data/devices.json", JSON.stringify(devices, null, 2));
+    fs.mkdirSync(dirname(devicesFile), { recursive: true });
+    fs.writeFileSync(devicesFile, JSON.stringify(devices, null, 2), { mode: 0o600 });
 }
 
 
@@ -77,8 +80,8 @@ app.get('/devices', (req, res) => {
 
 
 
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+app.listen(port, '0.0.0.0', () => {
+    console.log(`Server is listening on port ${port}`);
 });
 
 

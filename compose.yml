@@ -1,0 +1,26 @@
+services:
+  backend:
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:3006:3006"
+    environment:
+      PORT: "3006"
+      DEVICES_FILE: /app/data/devices.json
+      APNS_KEY_PATH: /run/secrets/apns_key
+      APNS_KEY_ID: "${APNS_KEY_ID:?set APNS_KEY_ID}"
+      APNS_TEAM_ID: "${APNS_TEAM_ID:?set APNS_TEAM_ID}"
+      APNS_TOPIC: "${APNS_TOPIC:-de.selch.Sprechanlage}"
+      APNS_PRODUCTION: "${APNS_PRODUCTION:-false}"
+    secrets:
+      - apns_key
+    volumes:
+      - devices:/app/data
+
+secrets:
+  apns_key:
+    file: "${APNS_KEY_FILE:?set APNS_KEY_FILE}"
+
+volumes:
+  devices:
