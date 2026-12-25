@@ -6,10 +6,14 @@
 - Copy `.env.example` to `.env`. Set `APNS_KEY_FILE` to the key’s path outside the repo, then set `APNS_KEY_ID` and `APNS_TEAM_ID`. Match `APNS_TOPIC` to your app’s bundle ID. Use `APNS_PRODUCTION=false` for Sandbox or `true` for Production.
 - Keep the key private but readable by the container’s `node` user (UID 1000 on standard Docker).
 
-## Start the service
+## Build locally or deploy a published image
 
-- Run `docker compose up -d --build`.
+- For a local build, run `docker build -t camera-notify:local .` and use `CAMERA_NOTIFY_IMAGE=camera-notify:local`.
+- For a managed deployment, build and publish the image from the reviewed source revision. Set `CAMERA_NOTIFY_IMAGE` to the published `repository@sha256:digest`, not a mutable tag. The Compose file uses that image without building on the guest.
+- Leave `CAMERA_NOTIFY_BIND_IP` at `127.0.0.1` for local access. For a reverse proxy on another machine, set it to the Docker host's LAN IP and point the proxy at that address on port 3006. Restrict access to the proxy and trusted callers; the API has no authentication, and `apn` has known security advisories.
 
-- Check the API with `curl -fsS -o /dev/null http://127.0.0.1:3006/devices`, then trigger a camera event and confirm a push arrives.
+## Start and verify
+
+- Run `docker compose up -d` for a standalone deployment, or use your deployment runner.
+- Check the API at `http://<bind-ip>:3006/devices`, then trigger a camera event and confirm a push arrives.
 - Registrations survive container recreation. `docker compose down -v` deletes them.
-- Keep port 3006 private. The API has no authentication, and `apn` has known security advisories. Use a restricted proxy or private network for remote clients.

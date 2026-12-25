@@ -1,10 +1,10 @@
 services:
   backend:
-    build: .
+    image: "${CAMERA_NOTIFY_IMAGE:?set CAMERA_NOTIFY_IMAGE}"
     restart: unless-stopped
     init: true
     ports:
-      - "127.0.0.1:3006:3006"
+      - "${CAMERA_NOTIFY_BIND_IP:-127.0.0.1}:3006:3006"
     environment:
       PORT: "3006"
       DEVICES_FILE: /app/data/devices.json
